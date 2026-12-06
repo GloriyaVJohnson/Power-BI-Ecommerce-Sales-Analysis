@@ -1,44 +1,77 @@
 # E-Commerce Sales Analysis Using Power BI
 
-## 1. Project Overview
+An interactive business intelligence project developed using **Microsoft Power BI**, **DAX**, and data visualization techniques to analyse e-commerce sales performance, profitability, order distribution, and sales target achievement.
 
-This project focuses on analysing e-commerce sales data using Microsoft Power BI. It involves data preparation, data modelling, DAX calculations and interactive data visualisation to evaluate sales performance, profitability and target achievement.
+## Project Overview
 
-The objective is to transform raw sales data into meaningful business insights through an interactive dashboard.
+This project focuses on analysing an e-commerce sales dataset to generate meaningful business insights through data cleaning, data modelling, DAX calculations, and interactive visualizations.
 
-## 2. Project Objectives
+The dashboard provides an overview of sales performance across product categories, sub-categories, months, and geographical locations. It also enables users to compare actual sales against targets and examine order and profit patterns.
+
+## Project Objectives
 
 - Clean and transform the supplied datasets.
 - Establish appropriate relationships between data tables.
 - Create calculated columns using DAX.
-- Develop measures to analyse sales and profitability.
-- Compare actual sales against sales targets.
-- Analyse monthly sales trends and geographical sales distribution.
-- Build an interactive dashboard for business analysis.
+- Develop measures for sales and profitability analysis.
+- Compare actual sales with sales targets.
+- Analyse monthly sales trends and geographical distribution.
+- Build an interactive dashboard for business performance monitoring.
 
-## 3. Dataset Description
+## Tools and Technologies
 
-Three CSV files were used:
-
-| Dataset | Description |
+| Tool / Technology | Purpose |
 |---|---|
-| List of Orders | Order dates, customer names, states and cities |
-| Order Details | Product categories, sub-categories, quantities, amounts and profits |
-| Sales Target | Monthly sales targets by category |
+| Microsoft Power BI | Data modelling and dashboard development |
+| Power Query | Data cleaning and transformation |
+| DAX | Calculated columns and measures |
+| CSV | Source datasets |
+| GitHub | Project documentation and version control |
 
-## 4. Tools and Technologies
+## Dataset Description
 
-- Microsoft Power BI Desktop
-- Power Query
-- DAX (Data Analysis Expressions)
-- Data Modelling
-- Data Visualization
+The project uses three supplied datasets:
 
-## 5. Data Modelling
+### 1. List of Orders
+Contains order-level information, including:
+- Order ID
+- Order Date
+- Customer Name
+- State
+- City
 
-The data model was developed using dimension and fact tables with appropriate one-to-many relationships.
+### 2. Order Details
+Contains transaction-level information, including:
+- Order ID
+- Amount
+- Profit
+- Quantity
+- Category
+- Sub-Category
 
-Key relationships include:
+### 3. Sales Target
+Contains monthly sales targets by category:
+- Category
+- Month of Order Date
+- Target
+
+## Data Preparation and Transformation
+
+The datasets were imported into Power BI and prepared using Power Query and calculated columns.
+
+Key preparation activities included:
+
+- Removing blank records from the List of Orders dataset.
+- Reviewing column names and data types.
+- Preparing month-level date fields for time-based analysis.
+- Creating supporting Category and Month dimension tables.
+- Establishing relationships between the relevant tables.
+
+## Data Modelling
+
+The data model uses dimension and fact tables with active, one-to-many relationships and single-direction filtering.
+
+The relationships include:
 
 - List of Orders → Order Details
 - Category → Order Details
@@ -46,144 +79,101 @@ Key relationships include:
 - Month → List of Orders
 - Month → Sales Target
 
-Separate Category and Month dimension tables were created to support consistent filtering and analysis.
+No direct relationship was created between the two fact tables.
 
-## 6. Calculated Columns
+## DAX Calculations
 
-The following calculated columns were created in the Order Details table.
+### Calculated Columns
 
-### Category Type
-Combines Category and Sub-Category.
+**1. Category Type**
 
-```DAX
-Category Type =
-'Order Details'[Category] & " - " &
-'Order Details'[Sub-Category]
-```
+Combines Category and Sub-Category into a single descriptive field.
 
-### Revenue per Order
+**2. Revenue per Order**
+
 Calculates revenue using Amount multiplied by Quantity.
 
-```DAX
-Revenue per Order =
-'Order Details'[Amount] *
-'Order Details'[Quantity]
-```
+**3. Sales Category**
 
-### Sales Category
-Classifies sales amounts as Above Average or Below Average.
+Classifies records as Above Average or Below Average based on the Amount value compared with the average Amount.
 
-```DAX
-Sales Category =
-VAR AverageAmount =
-    AVERAGE('Order Details'[Amount])
-RETURN
-    IF(
-        'Order Details'[Amount] > AverageAmount,
-        "Above Average",
-        "Below Average"
-    )
-```
+### Measures
 
-## 7. DAX Measures
+**1. Order Count**
 
-### Order Count
+Calculates the distinct number of orders.
 
-```DAX
-Order Count =
-DISTINCTCOUNT('Order Details'[Order ID])
-```
+**2. Average Profit in Delhi**
 
-### Average Profit in Delhi
+Calculates the average profit for orders placed in Delhi.
 
-```DAX
-Average Profit in Delhi =
-CALCULATE(
-    AVERAGE('Order Details'[Profit]),
-    'List of Orders'[City] = "Delhi"
-)
-```
+**3. YTD Sales**
 
-### YTD Sales
+Calculates cumulative sales from the earliest order date up to the current order date.
 
-Calculates cumulative sales from the earliest order date through the current order date.
+**Additional Measures**
 
-```DAX
-YTD Sales =
-VAR CurrentDate =
-    MAX('List of Orders'[Order Date])
-RETURN
-    CALCULATE(
-        SUM('Order Details'[Amount]),
-        FILTER(
-            ALL('List of Orders'[Order Date]),
-            'List of Orders'[Order Date] <= CurrentDate
-        )
-    )
-```
+- Total Sales
+- Total Sales Target
+- Max Profit Margin
+- Minimum Target
 
-### Total Sales
+## Dashboard Visualizations
 
-```DAX
-Total Sales =
-SUM('Order Details'[Amount])
-```
+The report contains the following nine analytical visualizations:
 
-### Total Sales Target
+1. **Sales Target Achievement by Category** – Compares actual sales and sales targets across product categories.
+2. **Max Profit Margin by Sub-Category** – Displays the maximum row-level profit margin across sub-categories.
+3. **Monthly Sales Trend** – Illustrates the monthly movement of sales.
+4. **Comparison of Profit and Quantity by Sub-Category** – Examines the relationship between quantity and profit.
+5. **Comparison of Total Sales Amount and Target** – Presents total sales and total sales target using KPI cards.
+6. **Sales Performance Matrix** – Compares actual sales and targets across categories and months.
+7. **Geographic Sales Analysis** – Displays sales distribution by city on a map.
+8. **Sales Distribution by Sub-Category** – Presents the contribution of sub-categories using a treemap.
+9. **Order Count Analysis by State** – Displays order distribution across states using a funnel chart.
 
-```DAX
-Total Sales Target =
-SUM('Sales target'[Target])
-```
+## Key Performance Indicators
 
-### Max Profit Margin
+The dashboard includes the following KPI cards:
 
-```DAX
-Max Profit Margin =
-MAXX(
-    'Order Details',
-    DIVIDE(
-        'Order Details'[Profit],
-        'Order Details'[Amount]
-    )
-)
-```
+- Order Count
+- Total Sales
+- Total Sales Target
+- YTD Sales
+- Average Profit in Delhi
 
-## 8. Dashboard Visualizations
+## Interactive Features
 
-The interactive dashboard includes the following visualisations:
-
-1. **Sales Target Achievement by Category** – Clustered column chart comparing actual sales with sales targets.
-2. **Max Profit Margin by Sub-Category** – Donut chart analysing maximum profit margins.
-3. **Monthly Sales Trend** – Line chart showing monthly sales performance.
-4. **Comparison of Profit and Quantity by Sub-Category** – Scatter chart examining the relationship between profit and quantity.
-5. **Total Sales Amount and Target** – KPI cards comparing total sales and sales targets.
-6. **Minimum Sales Target by Category** – Table displaying the minimum target for each category.
-7. **Sales Performance Matrix** – Matrix comparing actual sales and targets across categories and months.
-8. **Geographic Sales Analysis by City** – Map visualising geographical sales distribution.
-9. **Sales Distribution by Sub-Category** – Treemap representing sales distribution.
-10. **Order Count Analysis by State** – Funnel chart showing order distribution across states.
-
-## 9. Interactive Dashboard Features
+The dashboard includes:
 
 - Category slicer
-- Month slicer
-- KPI cards
-- Interactive charts and visualisations
-- Category-wise and monthly sales comparisons
+- Month range slicer
+- Interactive charts and visual filtering
+- Category-wise and month-wise performance analysis
 
-## 10. Dataset Limitation
+## Important Dataset Limitation
 
-The supplied datasets do not contain a Segment field. Therefore, the minimum sales target analysis was presented by Category as an alternative to the requested Segment-based analysis.
+The supplied datasets do not contain a Segment field. Therefore, the minimum sales target is presented by Category as an alternative grouping. This limitation is disclosed rather than creating unsupported segment classifications.
 
-## 11. Project Outcome
+## Project Files
 
-The project demonstrates the application of Power BI, data modelling, Power Query and DAX to perform e-commerce sales analysis.
+| File | Description |
+|---|---|
+| `PowerBI/Power BI Assignment 2 DAX.pbix` | Complete Power BI report |
+| `Screenshots/Dashboard_Screenshot.png` | Dashboard preview |
 
-The final dashboard provides an interactive overview of sales performance, profitability, order distribution, geographical patterns and target achievement.
+## Conclusion
+
+This project demonstrates the application of Power BI for data preparation, data modelling, DAX-based calculations, and interactive business intelligence reporting.
+
+The dashboard brings together sales, targets, profitability, order distribution, and geographical analysis to support a structured understanding of e-commerce performance.
+
+## Dashboard Preview
+
+![E-Commerce Sales Performance Dashboard](Screenshots/Dashboard_Screenshot.png)
 
 ---
 
-**Project:** Power BI Assignment 2 – DAX & Data Visualization  
-**Domain:** E-Commerce Sales Analysis  
-**Tool:** Microsoft Power BI Desktop
+**Project:** E-Commerce Sales Analysis  
+**Platform:** Microsoft Power BI  
+**Repository:** Power-BI-Ecommerce-Sales-Analysis
